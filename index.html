@@ -48,6 +48,12 @@ td input.nin{text-align:left}
 td small{display:block;font-size:10px;color:var(--mut)}
 tfoot td{background:var(--orl)!important;font-weight:700;color:var(--rd)}
 tfoot td.l{text-align:right}
+.catbox{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
+.catbox div{background:var(--au);border:1px solid var(--bd);border-radius:10px;padding:7px 4px}
+.catbox small{display:block;font-size:11.5px;color:var(--mut)}
+.catbox b{font-size:15px;color:var(--gr)}
+.catbox div.tot{background:var(--orl);border-color:#e8c77a}
+.catbox div.tot b{color:var(--rd)}
 details{margin-top:12px;border:1px solid var(--bd);border-radius:10px;padding:8px}
 summary{font-weight:700;cursor:pointer}
 .sr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
@@ -85,6 +91,12 @@ button.pm{background:var(--gr);color:#fff;font-size:22px;height:44px;padding:0;b
 input.cq{text-align:center;font-size:18px;padding:9px 4px;width:100%;border:1px solid var(--bd);border-radius:9px;background:var(--pp)}
 .msum{background:var(--orl);border-radius:10px;padding:8px;margin:8px 0;text-align:center}
 #pg3 table{min-width:480px}
+/* Custom message modal replacing native alert() */
+.msg-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px}
+.msg-ov.on{display:flex}
+.msg-box{background:var(--pp);color:var(--tx);border:2px solid var(--gr);border-radius:14px;padding:16px 20px;max-width:340px;width:100%;text-align:center}
+.msg-box p{margin:0 0 14px;font-weight:600}
+.msg-box button{background:var(--gr);color:#fff;padding:8px 20px;font-weight:700}
 </style>
 </head>
 <body>
@@ -107,7 +119,13 @@ input.cq{text-align:center;font-size:18px;padding:9px 4px;width:100%;border:1px 
 <tbody id="tb"></tbody>
 <tfoot><tr><td class="l" colspan="2">মোট =</td><td id="t_rec"></td><td id="t_ret"></td><td id="t_inc"></td><td id="t_pk"></td><td id="t_sl"></td><td id="t_pm"></td></tr></tfoot>
 </table></div>
-<p class="note">বিক্রয় = গ্রহণ − ফেরত − (খালি প্যাকেটের ফ্রি শলাকা) − ইনসেনটিভ। টাকা = বিক্রয় × দর। বাংলা বা ইংরেজি, যেকোনো সংখ্যা লিখতে পারেন।</p>
+<!-- Category summary box for Challan -->
+<div class="catbox">
+  <div><small>মোট বিড়ি</small><b id="s_bidi">০ শলাকা</b></div>
+  <div><small>মোট সিগারেট</small><b id="s_cig">০ শলাকা</b></div>
+  <div class="tot"><small>সব মিলিয়ে মোট</small><b id="s_all">০ শলাকা</b></div>
+</div>
+<p class="note">বিক্রয় = গ্রহণ − ফেরত − (খালি প্যাকেটের ফ্রি শলাকা) − ইনসেনটিভ। টাকা = বিক্রয় × দর। বাংলা বা ইংরেজি, যেকোনো সংখ্যা লিখতে পারেন। অতিরিক্ত ঘরে নাম লিখে সেটিংয়ে দর দিলেই সেটি ক্যাশ মেমোতে উঠে যাবে।</p>
 <details><summary>⚙ দর ও ইনসেনটিভের সেটিং</summary><div id="st"></div><button class="hbtn" id="rr" style="margin-top:8px">🔁 দর ও নিয়ম আগের মতো বসান</button></details>
 <details><summary>💾 ব্যাকআপ ও শেয়ার</summary>
 <div class="hb"><button id="bsum">📤 চালানের সারাংশ</button><button id="bbk">💾 ব্যাকআপ তৈরি</button><button id="brs">♻ ফিরিয়ে আনুন</button><button id="bcp">📋 কপি</button></div>
@@ -127,6 +145,12 @@ input.cq{text-align:center;font-size:18px;padding:9px 4px;width:100%;border:1px 
 <div class="fr"><label class="f w">ক্রেতার নাম : <input id="m_cn"></label><label class="f">মোবাইল নং : <input id="m_cm" inputmode="tel"></label></div>
 <div class="fr"><label class="f w">রোড : <input id="m_rd"></label><label class="f w">ঠিকানা : <input id="m_ad"></label></div>
 <div class="tw"><table><thead><tr><th>ব্র্যান্ড</th><th>পরিমাণ</th><th>দর<br>(প্রতি হাজার)</th><th class="o">ইনসেনটিভ</th><th class="o">খালি প্যাকেট</th><th>মূল্য</th></tr></thead><tbody id="mtb"></tbody><tfoot><tr><td class="l">মোট =</td><td id="m_tq"></td><td colspan="3"></td><td id="m_tp"></td></tr></tfoot></table></div>
+<!-- Category summary box for Cash Memo -->
+<div class="catbox">
+  <div><small>মোট বিড়ি</small><b id="ms_bidi">০ শলাকা</b></div>
+  <div><small>মোট সিগারেট</small><b id="ms_cig">০ শলাকা</b></div>
+  <div class="tot"><small>সব মিলিয়ে মোট</small><b id="ms_all">০ শলাকা</b></div>
+</div>
 <p class="note">SD &amp; VAT included in rate and value. পরিমাণ = শলাকা। মূল্য = (পরিমাণ − খালি প্যাকেটের ফ্রি − ইনসেনটিভ) × দর।</p>
 <div style="margin-top:8px"><button class="hbtn" id="m_cl">↺ নতুন করে শুরু</button></div>
 <details open><summary>📋 দিনের মেমো তালিকা</summary>
@@ -136,7 +160,12 @@ input.cq{text-align:center;font-size:18px;padding:9px 4px;width:100%;border:1px 
 <div class="bar" id="mbar" style="display:none"><div class="in"><div><small>এই মেমোর মোট</small><b id="m_bp">৳ ০</b></div><button id="m_sv" class="clr" style="color:#0b5d3b">✔ সেভ ও পরবর্তী</button></div></div>
 <div class="tt" id="tt2"><span>সব মুছে গেছে</span><button id="undo2">↩ ফিরিয়ে আনুন</button></div>
 <div class="bar" id="cbar" style="display:none"><div class="in"><button id="cclr" class="clr">🗑 সব মুছুন</button><div style="text-align:right"><small>মোট টাকা</small><b id="ct">৳ ০</b></div></div></div>
+<div class="msg-ov" id="msgOv"><div class="msg-box"><p id="msgTxt"></p><button type="button" id="msgOk">ঠিক আছে</button></div></div>
 <script>
+// Custom message dialog replacing native alert()
+function showMsg(t){document.getElementById('msgTxt').textContent=t;document.getElementById('msgOv').classList.add('on')}
+document.getElementById('msgOk').onclick=function(){document.getElementById('msgOv').classList.remove('on')};
+
 var KEY='challan-calc-v4';
 var D=[['আকিজ বিড়ি (সফ্ট)',.88],['আকিজ বিড়ি হার্ড (২৫)',.8],['আকিজ বিড়ি হার্ড (১২)',.8333333],['আকিজ কিং (২০)',1.25],['উল্লাস (১২)',.667,300,12,12,0,5],['প্রাইম গোল্ড (১০)',5,100,5],['প্রাইম গোল্ড (২০)',5,100,5],['রেইন (১০)',5.6,50,5,2],['মেট্রো (১০)',7.8],['আকিজ লাইটার',12],['CXL-6'],['JXL-5'],['JXL-8'],['জর্দা (৩০/১০)(২২/৮)(২২/২০)'],['',0,0,0,0,1],['',0,0,0,0,1],['',0,0,0,0,1]];
 function mk(a){return {n:a[0]||'',r:a[1]||'',step:a[2]||'',bon:a[3]||'',per:a[4]||'',pks:a[6]||'',ed:a[5]?1:0,rec:'',ret:'',pk:''}}
@@ -151,25 +180,37 @@ if(!S.h.dt)S.h.dt=today();
 var DAYS=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 function day(){var v=S.h.dt,el=document.getElementById('day');if(!v){el.textContent='';return}var p=v.split('-');el.textContent=DAYS[new Date(+p[0],+p[1]-1,+p[2]).getDay()]}
 function inp(i,k,cls){var v=S.rows[i][k];return '<input'+(cls?' class="'+cls+'"':'')+' type="text" inputmode="'+(k==='n'?'text':'decimal')+'" data-i="'+i+'" data-k="'+k+'" value="'+(v===''||v==null?'':String(v).replace(/"/g,'&quot;'))+'">'}
+function isBidi(i,r){
+  if(i>=0&&i<=4)return true;
+  var nm=String(r.n||'');
+  return nm.indexOf('বিড়ি')>=0||nm.indexOf('বিড়ি')>=0||nm.indexOf('উল্লাস')>=0||nm.indexOf('আকিজ কিং')>=0;
+}
+function isCig(i,r){
+  if(i>=5&&i<=8)return true;
+  var nm=String(r.n||'');
+  return nm.indexOf('প্রাইম')>=0||nm.indexOf('রেইন')>=0||nm.indexOf('মেট্রো')>=0||nm.indexOf('সিগারেট')>=0||nm.indexOf('গোল্ড')>=0;
+}
 function build(){
  var h='',st='';
  S.rows.forEach(function(r,i){
   h+='<tr><td>'+f(i+1)+'</td><td class="nm">'+(r.ed?inp(i,'n','nin'):r.n)+'</td><td>'+inp(i,'rec')+'</td><td>'+inp(i,'ret')+'</td><td class="au" id="in'+i+'"></td><td class="au">'+inp(i,'pk')+'<small id="ps'+i+'"></small></td><td id="sl'+i+'"></td><td id="pm'+i+'"></td></tr>';
-  st+='<div class="sr"><b>'+f(i+1)+'. '+(r.n||'অতিরিক্ত ঘর')+'</b><div><label>দর (প্রতি শলাকা)</label>'+inp(i,'r')+'</div><div><label>প্রতি কত শলাকা বিক্রয়ে</label>'+inp(i,'step')+'</div><div><label>ইনসেনটিভ শলাকা</label>'+inp(i,'bon')+'</div><div><label>প্রতি কত প্যাকেটে (ফাঁকা = ১)</label>'+inp(i,'pks')+'</div><div><label>ফ্রি শলাকা</label>'+inp(i,'per')+'</div></div>';
+  st+='<div class="sr"><b id="stb'+i+'">'+f(i+1)+'. '+(esc(r.n)||'অতিরিক্ত ঘর')+'</b><div><label>দর (প্রতি শলাকা)</label>'+inp(i,'r')+'</div><div><label>প্রতি কত শলাকা বিক্রয়ে</label>'+inp(i,'step')+'</div><div><label>ইনসেনটিভ শলাকা</label>'+inp(i,'bon')+'</div><div><label>প্রতি কত প্যাকেটে (ফাঁকা = ১)</label>'+inp(i,'pks')+'</div><div><label>ফ্রি শলাকা</label>'+inp(i,'per')+'</div></div>';
  });
  document.getElementById('tb').innerHTML=h;
  document.getElementById('st').innerHTML=st;
  document.querySelectorAll('[data-h]').forEach(function(e){e.value=S.h[e.getAttribute('data-h')]||''});
- day();calc();
+ day();calc();if(typeof mfill==='function'&&typeof CM!=='undefined'&&CM)mfill();
 }
 function calc(){
- var T={rec:0,ret:0,inc:0,pk:0,sl:0,pm:0};
+ var T={rec:0,ret:0,inc:0,pk:0,sl:0,pm:0,bidi:0,cig:0};
  S.rows.forEach(function(r,i){
   var rec=num(r.rec),ret=num(r.ret),pk=num(r.pk),per=num(r.per),step=num(r.step),bon=num(r.bon);
   var pks=num(r.pks)||1,ex=Math.floor(pk/pks)*per,base=Math.max(rec-ret-ex,0);
   var inc=step>0?Math.floor(base/(step+bon))*bon:0;
   var sl=Math.max(base-inc,0),pm=sl*num(r.r);
   T.rec+=rec;T.ret+=ret;T.inc+=inc;T.pk+=pk;T.sl+=sl;T.pm+=pm;
+  if(isBidi(i,r))T.bidi+=sl;
+  else if(isCig(i,r))T.cig+=sl;
   var has=rec||ret||pk;
   document.getElementById('in'+i).textContent=has&&step>0?f(inc):'';
   document.getElementById('sl'+i).textContent=has?f(sl,2):'';
@@ -185,6 +226,9 @@ function calc(){
  document.getElementById('t_pm').textContent=f(T.pm,2);
  document.getElementById('b_sl').textContent=f(T.sl,2);
  document.getElementById('b_pm').textContent='৳ '+f(T.pm,2);
+ document.getElementById('s_bidi').textContent=f(T.bidi,2)+' শলাকা';
+ document.getElementById('s_cig').textContent=f(T.cig,2)+' শলাকা';
+ document.getElementById('s_all').textContent=f(T.bidi+T.cig,2)+' শলাকা';
  return T;
 }
 var HK='challan-hist-v1',H=[];
@@ -244,7 +288,9 @@ document.addEventListener('input',function(e){
  if(i==null)return;
  if(k!=='n'){var c2=cv(t.value);if(c2!==t.value)t.value=c2}
  S.rows[i][k]=t.value;
+ if(k==='n'){var stb=document.getElementById('stb'+i);if(stb)stb.textContent=f((+i)+1)+'. '+(t.value||'অতিরিক্ত ঘর')}
  save();calc();
+ if((k==='n'||k==='r'||k==='step'||k==='bon'||k==='per'||k==='pks')&&typeof CM!=='undefined'&&CM)mfill();
 });
 document.getElementById('rst').onclick=function(){
  window.BK=JSON.stringify(S);saveHist();
@@ -259,7 +305,7 @@ function bx(){return document.getElementById('bx')}
 document.getElementById('bsum').onclick=function(){
  var T=calc(),l=['*বাবা মায়ের দোয়া — ডেলিভারী চালান*','নং: '+(S.h.no||'-')+' | তারিখ: '+dfmt(S.h.dt)+' '+dayOf(S.h.dt),'রুট: '+(S.h.rn||'-')+' | গাড়ী: '+(S.h.car||'-'),''];
  S.rows.forEach(function(r){if(!used(r))return;var c=comp(r);l.push((r.n||'অতিরিক্ত')+': গ্রহণ '+f(num(r.rec))+', ফেরত '+f(num(r.ret))+', ইনসেনটিভ '+f(c.inc)+', বিক্রয় '+f(c.sl,2)+', ৳ '+f(c.pm,2))});
- l.push('','মোট বিক্রয়: '+f(T.sl,2)+' শলাকা','মোট টাকা: ৳ '+f(T.pm,2));
+ l.push('','মোট বিড়ি: '+f(T.bidi,2)+' শলাকা','মোট সিগারেট: '+f(T.cig,2)+' শলাকা','সব মিলিয়ে মোট: '+f(T.bidi+T.cig,2)+' শলাকা','মোট টাকা: ৳ '+f(T.pm,2));
  var s=l.join('\n');bx().value=s;
  try{if(navigator.share)navigator.share({text:s}).catch(function(){})}catch(e){}
 };
@@ -267,7 +313,6 @@ document.getElementById('bbk').onclick=function(){bx().value=JSON.stringify({v:1
 document.getElementById('bcp').onclick=function(){
  var b=bx();b.select();
  try{document.execCommand('copy')}catch(e){}
- try{navigator.clipboard.writeText(b.value)}catch(e){}
  this.textContent='✔ কপি হয়েছে';var me=this;setTimeout(function(){me.textContent='📋 কপি'},2000);
 };
 document.getElementById('brs').onclick=function(){
@@ -279,10 +324,9 @@ document.getElementById('brs').onclick=function(){
   if(!d.S||!d.S.rows||d.S.rows.length!==D.length)throw 0;
   S=d.S;H=d.H||[];
   if(d.C)DEN.forEach(function(x,i){C[i]=Math.max(0,parseInt(d.C[i])||0)});
-  if(d.M){M=d.M;msave()}save();hsave();csave();build();cbuild();hbtn();mlist();bx().value='';alert('ফিরিয়ে আনা হয়েছে');
- }catch(e){alert('ব্যাকআপ কোড ঠিক নেই। পুরো কোড পেস্ট করুন।')}
+  if(d.M){M=d.M;msave()}save();hsave();csave();build();cbuild();hbtn();mlist();bx().value='';showMsg('ফিরিয়ে আনা হয়েছে');
+ }catch(e){showMsg('ব্যাকআপ কোড ঠিক নেই। পুরো কোড পেস্ট করুন।')}
 };
-build();
 
 var DEN=[1000,500,200,100,50,20,10,5,2,1],CK='cash-v1',C=[],CB=null;
 try{C=JSON.parse(localStorage.getItem(CK)||'[]')||[]}catch(e){C=[]}
@@ -298,6 +342,7 @@ function tab(n){
  document.getElementById('tb2').className=n===2?'on':'';
  document.getElementById('tb3').className=n===3?'on':'';
  document.getElementById('tt2').style.display='none';
+ if(n===3)mfill();
  window.scrollTo(0,0);
 }
 function cbuild(){
@@ -333,25 +378,31 @@ function msave(){try{localStorage.setItem(MK,JSON.stringify(M.slice(0,6000)))}ca
 function mnext(){var n=0;M.forEach(function(m){var x=parseInt(m.no);if(x>n)n=x});return String(n+1)}
 function mnew(){CM={no:mnext(),dt:today(),cn:'',cm:'',rd:'',ad:'',q:{},p:{}};mfill()}
 function mrow(i,q,p){var r=S.rows[i];return comp({rec:q,ret:0,pk:p,per:r.per,step:r.step,bon:r.bon,pks:r.pks,r:r.r})}
+function mshow(r){return !r.ed||(String(r.n||'').trim()!==''&&num(r.r)>0)}
 function mfill(){
  var h='';
- S.rows.forEach(function(r,i){if(r.ed)return;
-  h+='<tr><td class="nm">'+r.n+'</td><td><input type="text" inputmode="decimal" data-mq="'+i+'" value="'+(CM.q[i]||'')+'"></td><td>'+(num(r.r)?f(r.r*1000,2):'')+'</td><td class="au" id="mi'+i+'"></td><td class="au"><input type="text" inputmode="decimal" data-mp="'+i+'" value="'+(CM.p[i]||'')+'"'+(num(r.per)>0?'':' disabled')+'></td><td id="mm'+i+'"></td></tr>'});
+ S.rows.forEach(function(r,i){if(!mshow(r))return;
+  h+='<tr><td class="nm">'+esc(r.n)+'</td><td><input type="text" inputmode="decimal" data-mq="'+i+'" value="'+(CM.q[i]||'')+'"></td><td>'+(num(r.r)?f(r.r*1000,2):'')+'</td><td class="au" id="mi'+i+'"></td><td class="au"><input type="text" inputmode="decimal" data-mp="'+i+'" value="'+(CM.p[i]||'')+'"'+(num(r.per)>0?'':' disabled')+'></td><td id="mm'+i+'"></td></tr>'});
  document.getElementById('mtb').innerHTML=h;
  ['no','dt','cn','cm','rd','ad'].forEach(function(k){document.getElementById('m_'+k).value=CM[k]||''});
  mcalc();mlist();
 }
 function mcalc(){
- var sl=0,pm=0,qt=0;
- S.rows.forEach(function(r,i){if(r.ed)return;
+ var sl=0,pm=0,qt=0,bidi=0,cig=0;
+ S.rows.forEach(function(r,i){if(!mshow(r))return;
   var q=num(CM.q[i]),p=num(CM.p[i]),has=q||p,c=mrow(i,q,p);qt+=q;sl+=c.sl;pm+=c.pm;
+  if(isBidi(i,r))bidi+=c.sl;
+  else if(isCig(i,r))cig+=c.sl;
   document.getElementById('mi'+i).textContent=has&&num(r.step)>0?f(c.inc):'';
   document.getElementById('mm'+i).textContent=has?f(c.pm,2):'';
  });
  document.getElementById('m_tq').textContent=qt?f(qt):'';
  document.getElementById('m_tp').textContent=pm?f(pm,2):'';
  document.getElementById('m_bp').textContent='৳ '+f(pm,2);
- return {qt:qt,sl:sl,pm:pm};
+ document.getElementById('ms_bidi').textContent=f(bidi,2)+' শলাকা';
+ document.getElementById('ms_cig').textContent=f(cig,2)+' শলাকা';
+ document.getElementById('ms_all').textContent=f(bidi+cig,2)+' শলাকা';
+ return {qt:qt,sl:sl,pm:pm,bidi:bidi,cig:cig};
 }
 function mlist(){
  var d=document.getElementById('m_fd').value||today(),q=cv(document.getElementById('m_sq').value).trim().toLowerCase();
@@ -386,6 +437,7 @@ document.getElementById('m_ls').onclick=function(e){
  if(a==='e'){CM=JSON.parse(JSON.stringify(m));mfill();window.scrollTo(0,0)}
 };
 document.getElementById('m_fd').value=today();
+build();
 mnew();
 </script>
 </body>
